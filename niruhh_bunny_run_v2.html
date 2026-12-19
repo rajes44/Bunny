@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -80,4 +82,7 @@ $('play').onclick=start;$('again').onclick=start;$('jump').onclick=jump;$('pause
 let sy=0;c.addEventListener('pointerdown',e=>sy=e.clientY);c.addEventListener('pointerup',e=>{if(sy-e.clientY>25)jump()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='Escape)pause()});
 draw();
 })();
-</script></body></html>
+</script></body></html>'''
+path = Path("/mnt/data/niruhh_bunny_run_v2.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path} ({path.stat().st_size:,} bytes)")
