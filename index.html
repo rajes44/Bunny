@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -79,10 +77,7 @@ function loop(now){if(mode!=='run')return;let dt=Math.min(2,(now-last)/16.67||1)
 function start(){cancelAnimationFrame(raf);mode='run';t=score=carrots=0;lives=3;speed=7;py=vy=0;items=[];bits=[];$('start').classList.add('hide');$('end').classList.add('hide');last=performance.now();draw();raf=requestAnimationFrame(loop)}
 function pause(){if(mode==='run'){mode='pause';cancelAnimationFrame(raf);$('pause').textContent='▶ RESUME'}else if(mode==='pause'){mode='run';$('pause').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(loop)}}
 $('play').onclick=start;$('again').onclick=start;$('jump').onclick=jump;$('pause').onclick=pause;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 SOUND':'🔇 MUTED'};
-let sy=0;c.addEventListener('pointerdown',e=>sy=e.clientY);c.addEventListener('pointerup',e=>{if(sy-e.clientY>25)jump()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='Escape)pause()});
+let sy=0;c.addEventListener('pointerdown',e=>sy=e.clientY);c.addEventListener('pointerup',e=>{if(sy-e.clientY>25)jump()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='Escape')pause()});
 draw();
 })();
-</script></body></html>'''
-path = Path("/mnt/data/niruhh_bunny_run_v2.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created: {path} ({path.stat().st_size:,} bytes)")
+</script></body></html>
