@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#70dce9"><title>Niruhh Bunny Run — Created by RJ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#dffaff,#ffe9f4);font-family:system-ui,"Trebuchet MS",sans-serif;color:#633f57}.page{max-width:1000px;margin:auto;padding:14px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.brand{font-weight:1000;font-size:clamp(18px,4vw,27px);color:#914b83}.sub{font-size:10px;letter-spacing:2px;color:#a66a9c;font-weight:900}.credit{background:#fff;border:2px solid #f1b9d9;padding:8px 12px;border-radius:30px;font-size:11px;font-weight:900;color:#975c8b}.game{position:relative;border:5px solid white;border-radius:22px;overflow:hidden;box-shadow:0 12px 35px #7e719633;background:#70dce9}canvas{display:block;width:100%;height:auto;aspect-ratio: 16 / 9;touch-action:none}.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}.hudbox{background:#8c4d27;border:4px solid #66351f;outline:3px solid #ffe5a1;border-radius:13px;padding:5px 12px;color:white;text-shadow:2px 3px #64341f;font-size:clamp(17px,4vw,30px);font-weight:1000;min-width:100px;text-align:center}.lives{font-size:clamp(20px,4vw,34px);letter-spacing:3px;text-shadow:2px 3px #a73f48}.speedbox{background:#5d9c28;border:4px solid #416c21;outline:3px solid #eaffb5;border-radius:13px;padding:5px 10px;color:white;font-weight:1000;font-size:clamp(12px,2.5vw,19px);min-width:115px;text-shadow:2px 2px #34551c}.meter{height:13px;border:3px solid #653a20;background:#743c22;border-radius:9px;overflow:hidden;margin-top:4px}.fill{height:100%;width:30%;background:linear-gradient(90deg,#ff9b32,#e84725);transition:width .15s}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff5e8b8;padding:15px}.overlay.hide{display:none}.overlay h1{margin:0;color:#934e7f;font-size:clamp(25px,6vw,48px);text-shadow:2px 3px white}.overlay p{max-width:430px;font-size:13px;font-weight:700;color:#825d76}.btn{border:0;border-radius:30px;padding:12px 24px;background:linear-gradient(#ff91c5,#ed559e);color:white;font-weight:1000;box-shadow:0 5px #a83c77;cursor:pointer}.controls{display:flex;justify-content:center;gap:9px;margin:12px auto;flex-wrap:wrap}.controls button{border:2px solid white;background:#fff;color:#8c5186;border-radius:14px;padding:10px 17px;font-weight:900;box-shadow:0 4px #e6b9d7;touch-action:manipulation}.foot{text-align:center;font-size:11px;color:#9c7195;font-weight:800}.foot b{color:#854b7c}@media(max-width:520px){.page{padding:8px}.hud{top:7px;left:7px;right:7px}.hudbox{padding:3px 7px;min-width:76px;border-width:3px}.speedbox{min-width:83px;padding:4px 6px}.controls button{padding:10px 12px}}
+</style></head>
+<body><div class="page">
+<header class="head"><div><div class="sub">A CUTE ENDLESS ADVENTURE</div><div class="brand">🐰 NIRUHH BUNNY RUN</div></div><div class="credit">✦ CREATED BY RJ</div></header>
+<div class="game">
+<canvas id="c" width="1280" height="720" aria-label="Niruhh bunny side scrolling runner"></canvas>
+<div class="hud"><div class="hudbox"><span id="score">0000</span> ❤️</div><div class="lives" id="lives">❤️ ❤️ ❤️</div><div class="speedbox">SPEED<div class="meter"><div class="fill" id="speed"></div></div></div></div>
+<div class="overlay" id="start"><div style="font-size:65px">🐰</div><h1>Niruhh Bunny Run</h1><p>Run through the sunny flower garden! Jump over logs, collect carrots and keep all 3 hearts.</p><button class="btn" id="play">▶ START RUN</button></div>
+<div class="overlay hide" id="end"><div style="font-size:58px">🐰💫</div><h1>Run complete!</h1><p id="result">Score: 0</p><button class="btn" id="again">↻ RUN AGAIN</button></div>
+</div>
+<div class="controls"><button id="jump">⬆ JUMP</button><button id="pause">Ⅱ PAUSE</button><button id="sound" aria-label="sound">🔊 SOUND</button></div>
+<div class="foot">SPACE / TAP = JUMP &nbsp; · &nbsp; Collect 🥕 &nbsp; · &nbsp; Avoid 🪵 &nbsp; · &nbsp; <b>Created by RJ</b></div>
+</div>
+<script>
+(()=>{
+const c=document.querySelector('#c'),g=c.getContext('2d'),$=s=>document.querySelector(s),W=1280,H=720;
+let mode='ready',t=0,score=0,carrots=0,lives=3,speed=7,vy=0,py=0,ground=575,items=[],bits=[],last=0,raf=0,sound=true,best=+(localStorage.niruhhSideBest||0);
+function rr(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function ellipse(x,y,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
+function sky(){
+let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#47c9e3');gr.addColorStop(.68,'#b8f1e8');gr.addColorStop(1,'#a8e7a0');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ellipse(1050,180,100,100,'#ffe45d');
+for(let i=0;i<7;i++){let x=(i*230-t*.25)%(W+250);if(x<0)x+=W+250;let y=100+(i%3)*80;ellipse(x,y,48,25,'#fffbe9');ellipse(x+40,y-12,48,32,'#fffbe9');ellipse(x+80,y,45,24,'#fffbe9')}
+ // rolling hills
+g.fillStyle='#77d18b';g.beginPath();g.moveTo(0,410);for(let x=0;x<=W;x+=20)g.lineTo(x,390+Math.sin(x*.009+t*.008)*45+Math.sin(x*.019)*18);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+g.fillStyle='#4cba70';g.beginPath();g.moveTo(0,520);for(let x=0;x<=W;x+=20)g.lineTo(x,505+Math.sin(x*.012+t*.01)*30);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+ // distant flowers and bushes
+for(let i=0;i<22;i++){let x=(i*79-t*1.4)%(W+80);if(x<0)x+=W+80;let y=480+(i%4)*35;ellipse(x,y,18,13,i%2?'#2f9e60':'#60bf67');if(i%2===0){for(let a=0;a<5;a++){let an=a*1.256;ellipse(x+Math.cos(an)*10,y-12+Math.sin(an)*10,7,7,['#ff8eb7','#ffd75b','#b69aff'][i%3])}ellipse(x,y-12,4,4,'#ffe45c')}}
+ // ground
+g.fillStyle='#83d75f';g.fillRect(0,560,W,160);g.fillStyle='#65bf54';g.fillRect(0,610,W,110);
+for(let i=0;i<55;i++){let x=(i*43-t*speed*1.7)%(W+50);if(x<0)x+=W+50;g.strokeStyle='#3caa57';g.lineWidth=3;g.beginPath();g.moveTo(x,635+(i%4)*15);g.lineTo(x-5,620+(i%4)*15);g.stroke()}
+}
+function bunny(x,y){
+g.save();g.translate(x,y-py);let run=Math.sin(t*.22)*10;
+ // shadow
+ellipse(245,10,76,14,'#438d5360');
+ // back ear
+g.save();g.rotate(-.16);rr(220,-185+run*.2,48,145,24,'#fff8e9');rr(229,-173+run*.2,29,112,15,'#f39bb0');g.restore();
+ // body
+ellipse(244,-57,91,83,'#fff9e9');ellipse(215,-14,35,19,'#f6d8d1');
+ // tail
+ellipse(160,-65,40,40,'#fffdf1');ellipse(160,-65,21,21,'#f7e9e4');
+ // front ear
+g.save();g.translate(0,0);g.rotate(.28);rr(115,-190+run*.2,55,150,27,'#fff9e9');rr(126,-177+run*.2,34,115,18,'#f08fa9');g.restore();
+ // head
+ellipse(300,-139,111,100,'#fff9e9');
+ // eyes
+ellipse(263,-145,15,23,'#392b35');ellipse(337,-145,15,23,'#392b35');ellipse(268,-153,5,7,'white');ellipse(342,-153,5,7,'white');
+ // cheeks
+ellipse(235,-111,19,10,'#ffb2a8');ellipse(365,-111,19,10,'#ffb2a8');
+ellipse(300,-112,9,7,'#d77d8c');
+g.strokeStyle='#633d45';g.lineWidth=5;g.beginPath();g.arc(300,-105,22,.15,Math.PI-.15);g.stroke();
+ // legs animated
+g.save();g.rotate(Math.sin(t*.22)*.15);ellipse(208,0,36,17,'#fff9e9');g.restore();g.save();g.rotate(-Math.sin(t*.22)*.15);ellipse(300,2,37,17,'#fff9e9');g.restore();
+ // little scarf/bow
+g.fillStyle='#ed78a9';g.beginPath();g.moveTo(220,-220);g.quadraticCurveTo(185,-250,190,-213);g.quadraticCurveTo(203,-198,220,-220);g.quadraticCurveTo(239,-253,250,-220);g.quadraticCurveTo(239,-199,220,-220);g.fill();ellipse(220,-220,7,7,'#bd4b82');
+g.restore();
+}
+function drawItem(o){let x=o.x,y=o.y;if(o.type==='log'){ellipse(x,y+12,66,36,'#81452d');rr(x-60,y-39,120,70,24,'#a65e38');ellipse(x+60,y-4,24,34,'#d08a59');ellipse(x+60,y-4,15,24,'#875033');g.strokeStyle='#70402c';g.lineWidth=4;g.beginPath();g.arc(x+60,y-4,10,0,7);g.stroke()}else{g.save();g.translate(x,y);g.rotate(-.35);g.fillStyle='#f7942d';g.beginPath();g.moveTo(0,35);g.lineTo(-28,-28);g.quadraticCurveTo(0,-44,28,-28);g.closePath();g.fill();g.fillStyle='#3caa5d';g.beginPath();g.ellipse(-8,-39,9,20,-.6,0,7);g.ellipse(10,-42,9,20,.6,0,7);g.fill();g.restore()}}
+function spawn(){let carrot=Math.random()<.63;items.push({x:carrot?W+40:W+50,y:carrot?530:550,type:carrot?'carrot':'log',done:false})}
+function jump(){if(mode==='run'&&py===0){vy=20}}
+function update(){t++;speed=Math.min(16,7+score/1000);score+=.18*speed;if(t%Math.max(38,Math.floor(90-speed*2))===0)spawn();if(vy){py+=vy;vy-=.95;if(py<0){py=0;vy=0}}
+for(let i=items.length-1;i>=0;i--){let o=items[i];o.x-=speed;if(!o.done&&o.x<300&&o.x>175){o.done=true;if(o.type==='carrot'){carrots++;score+=35;for(let k=0;k<9;k++)bits.push({x:o.x,y:o.y,vx:(Math.random()-.5)*8,vy:-Math.random()*7,life:25})}else if(py<68){lives--;if(lives<=0){finish();return}}}if(o.x<-100)items.splice(i,1)}
+bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bits=bits.filter(b=>b.life>0);
+$('score').textContent=String(Math.floor(score)).padStart(4,'0');$('lives').textContent='❤️ '.repeat(lives).trim();$('speed').style.width=(speed/16*100)+'%'}
+function draw(){sky();items.forEach(drawItem);bits.forEach(b=>{ellipse(b.x,b.y,5,5,'#ffe45c')}); // butterflies
+for(let i=0;i<3;i++){let x=(180+i*390-t*1.2)%(W+100);if(x<0)x+=W+100;let y=260+Math.sin(t*.04+i)*35;g.fillStyle='#ffb64c';g.beginPath();g.ellipse(x-10,y,12,19,-.5,0,7);g.ellipse(x+10,y,12,19,.5,0,7);g.fill();ellipse(x,y,3,12,'#8e593d')}
+bunny(300,ground)}
+function finish(){mode='over';$('result').textContent=`Score ${Math.floor(score)} · Carrots collected ${carrots} · Best ${Math.max(best,Math.floor(score))}`;best=Math.max(best,Math.floor(score));localStorage.niruhhSideBest=best;$('end').classList.remove('hide')}
+function loop(now){if(mode!=='run')return;let dt=Math.min(2,(now-last)/16.67||1);last=now;for(let i=0;i<dt;i++)update();draw();if(mode==='run')raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);mode='run';t=score=carrots=0;lives=3;speed=7;py=vy=0;items=[];bits=[];$('start').classList.add('hide');$('end').classList.add('hide');last=performance.now();draw();raf=requestAnimationFrame(loop)}
+function pause(){if(mode==='run'){mode='pause';cancelAnimationFrame(raf);$('pause').textContent='▶ RESUME'}else if(mode==='pause'){mode='run';$('pause').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(loop)}}
+$('play').onclick=start;$('again').onclick=start;$('jump').onclick=jump;$('pause').onclick=pause;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 SOUND':'🔇 MUTED'};
+let sy=0;c.addEventListener('pointerdown',e=>sy=e.clientY);c.addEventListener('pointerup',e=>{if(sy-e.clientY>25)jump()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='Escape)pause()});
+draw();
+})();
+</script></body></html>
